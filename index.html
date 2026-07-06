@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aron's Water Billing Statement System</title>
+    <style>
+      :root {
+        --dark-green: #2e7d32;
+
+        --mid-green: #4caf50;
+
+        --light-green: #a5d6a7;
+
+        --pale-green: #e8f5e9;
+
+        --white: #ffffff;
+
+        --text-dark: #1b1b1b;
+
+        --error-red: #c62828;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: "Segoe UI", Arial, sans-serif;
+
+        background-color: var(--pale-green);
+
+        color: var(--text-dark);
+
+        min-height: 100vh;
+      }
+
+      .site-header {
+        background: linear-gradient(
+          135deg,
+          var(--dark-green),
+          var(--mid-green)
+        );
+
+        color: var(--white);
+
+        text-align: center;
+
+        padding: 30px 20px;
+      }
+
+      .site-header h1 {
+        font-size: 28px;
+        margin-bottom: 6px;
+      }
+
+      .subtitle {
+        font-size: 14px;
+        opacity: 0.9;
+      }
+
+      .main-container {
+        max-width: 1000px;
+
+        margin: 30px auto;
+
+        padding: 0 20px;
+
+        display: grid;
+
+        grid-template-columns: 1fr 1fr;
+
+        gap: 25px;
+      }
+
+      .form-panel,
+      .output-panel {
+        background: var(--white);
+
+        border-radius: 12px;
+
+        padding: 25px;
+
+        box-shadow: 0 4px 12px rgba(46, 125, 50, 0.12);
+      }
+
+      .form-panel h2,
+      .output-panel h2 {
+        color: var(--dark-green);
+
+        margin-bottom: 18px;
+
+        font-size: 20px;
+
+        border-bottom: 2px solid var(--light-green);
+
+        padding-bottom: 8px;
+      }
+
+      .form-group {
+        margin-bottom: 16px;
+      }
+
+      .form-group label {
+        display: block;
+
+        margin-bottom: 6px;
+
+        font-weight: 600;
+
+        font-size: 14px;
+
+        color: var(--dark-green);
+      }
+
+      .form-group input,
+      .form-group select {
+        width: 100%;
+
+        padding: 10px 12px;
+
+        border: 1px solid var(--light-green);
+
+        border-radius: 8px;
+
+        font-size: 14px;
+
+        outline: none;
+
+        transition: border-color 0.2s;
+      }
+
+      .form-group input:focus,
+      .form-group select:focus {
+        border-color: var(--mid-green);
+      }
+
+      #generateBtn {
+        width: 100%;
+
+        background-color: var(--mid-green);
+
+        color: var(--white);
+
+        border: none;
+
+        padding: 12px;
+
+        border-radius: 8px;
+
+        font-size: 15px;
+
+        font-weight: 600;
+
+        cursor: pointer;
+
+        transition: background-color 0.2s;
+      }
+
+      #generateBtn:hover {
+        background-color: var(--dark-green);
+      }
+
+      .error-message {
+        color: var(--error-red);
+
+        font-size: 13px;
+
+        margin-top: 10px;
+
+        min-height: 18px;
+      }
+
+      .counter-box {
+        margin-top: 20px;
+
+        background-color: var(--pale-green);
+
+        border: 1px solid var(--light-green);
+
+        border-radius: 8px;
+
+        padding: 12px 15px;
+
+        display: flex;
+
+        justify-content: space-between;
+
+        align-items: center;
+
+        font-weight: 600;
+
+        color: var(--dark-green);
+      }
+
+      #transactionCount {
+        font-size: 18px;
+      }
+
+      .billing-output {
+        min-height: 300px;
+      }
+
+      .placeholder-text {
+        color: #999;
+
+        text-align: center;
+
+        margin-top: 40px;
+
+        font-style: italic;
+      }
+
+      .receipt {
+        border: 1px solid var(--light-green);
+
+        border-radius: 10px;
+
+        padding: 20px;
+
+        background-color: var(--pale-green);
+      }
+
+      .receipt h3 {
+        color: var(--dark-green);
+
+        text-align: center;
+
+        margin-bottom: 15px;
+      }
+
+      .receipt-row {
+        display: flex;
+
+        justify-content: space-between;
+
+        padding: 8px 0;
+
+        border-bottom: 1px dashed var(--light-green);
+
+        font-size: 14px;
+      }
+
+      .receipt-row.total {
+        font-weight: 700;
+
+        font-size: 16px;
+
+        color: var(--dark-green);
+
+        border-bottom: none;
+
+        border-top: 2px solid var(--mid-green);
+
+        margin-top: 6px;
+
+        padding-top: 12px;
+      }
+
+      .site-footer {
+        text-align: center;
+        padding: 20px;
+
+        color: var(--dark-green);
+
+        font-size: 13px;
+      }
+
+      @media (max-width: 768px) {
+        .main-container {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <h1>Aron's Water Billing Statement System</h1>
+      <p class="subtitle">— Local Water District —</p>
+    </header>
+    <main class="main-container">
+      <section class="form-panel">
+        <h2>Customer Information</h2>
+        <div class="form-group">
+          <label for="customerName">Customer Name</label>
+          <input type="text" id="customerName" placeholder="Enter full name" />
+        </div>
+        <div class="form-group">
+          <label for="waterConsumption">Water Consumption (cubic meter)</label>
+          <input
+            type="number"
+            id="waterConsumption"
+            placeholder="Enter consumption in cubic meters"
+            min="0"
+          />
+        </div>
+        <div class="form-group">
+          <label for="customerType">Customer Type</label>
+          <select id="customerType">
+            <option value="Regular">Regular</option>
+            <option value="Senior Citizen">Senior Citizen</option>
+            <option value="Solo Parent">Solo Parent</option>
+          </select>
+        </div>
+        <button id="generateBtn">Generate Bill</button>
+        <p id="errorMessage" class="error-message"></p>
+        <div class="counter-box">
+          <span>Transactions Processed:</span>
+          <span id="transactionCount">0</span>
+        </div>
+      </section>
+      <section class="output-panel">
+        <h2>Billing Statement</h2>
+        <div id="billingOutput" class="billing-output">
+          <p class="placeholder-text">No billing statement generated yet.</p>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <p>&copy; 2026 Local Water District. All rights reserved.</p>
+    </footer>
+      </body>
+</html>
+    <script>
+      const SHEET_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbytxBV3ga5eusQCJ299JAygrdymiHH9vDbnxRHsMSpoRNI8eC-Dm31WRtMiojhlJWHoPA/exec";
+
+      const rateTable = [
+        { max: 20, rate: 25.0 },
+
+        { max: 40, rate: 35.0 },
+
+        { max: 60, rate: 45.0 },
+
+        { max: Infinity, rate: 60.0 },
+      ];
+
+      let transactionCount = 0;
+
+      const nameInput = document.getElementById("customerName");
+
+      const consumptionInput = document.getElementById("waterConsumption");
+
+      const typeSelect = document.getElementById("customerType");
+
+      const generateBtn = document.getElementById("generateBtn");
+
+      const errorMessage = document.getElementById("errorMessage");
+
+      const transactionCountDisplay =
+        document.getElementById("transactionCount");
+
+      const billingOutput = document.getElementById("billingOutput");
+
+      generateBtn.addEventListener("click", generateBill);
+
+      function generateBill() {
+        errorMessage.textContent = "";
+
+        const name = nameInput.value.trim();
+
+        const consumption = parseFloat(consumptionInput.value);
+
+        const customerType = typeSelect.value;
+
+        if (name === "") {
+          errorMessage.textContent = "Please enter the customer name.";
+
+          return;
+        }
+
+        if (isNaN(consumption) || consumption <= 0) {
+          errorMessage.textContent =
+            "Please enter a valid water consumption value.";
+
+          return;
+        }
+
+        let ratePerCubicMeter = 0;
+
+        for (let i = 0; i < rateTable.length; i++) {
+          if (consumption <= rateTable[i].max) {
+            ratePerCubicMeter = rateTable[i].rate;
+
+            break;
+          }
+        }
+
+        let discountRate = 0;
+
+        switch (customerType) {
+          case "Senior Citizen":
+            discountRate = 0.25;
+
+            break;
+
+          case "Solo Parent":
+            discountRate = 0.15;
+
+            break;
+
+          default:
+            discountRate = 0;
+        }
+
+        const totalAmount = consumption * ratePerCubicMeter;
+
+        const discountAmount = totalAmount * discountRate;
+
+        const finalAmount = totalAmount - discountAmount;
+
+        transactionCount++;
+
+        transactionCountDisplay.textContent = transactionCount;
+
+        const billData = {
+          name,
+
+          consumption,
+
+          customerType,
+
+          ratePerCubicMeter,
+
+          totalAmount,
+
+          discountRate,
+
+          discountAmount,
+
+          finalAmount,
+        };
+
+        displayReceipt(billData);
+
+        sendToGoogleSheet(billData);
+
+        nameInput.value = "";
+
+        consumptionInput.value = "";
+
+        typeSelect.value = "Regular";
+      }
+
+      function displayReceipt(data) {
+        billingOutput.innerHTML = "";
+
+        const receipt = document.createElement("div");
+
+        receipt.className = "receipt";
+
+        const title = document.createElement("h3");
+
+        title.textContent = "Official Billing Statement";
+
+        receipt.appendChild(title);
+
+        const rows = [
+          ["Customer Name", data.name],
+
+          ["Customer Type", data.customerType],
+
+          ["Water Consumption", data.consumption + " m³"],
+
+          ["Rate per Cubic Meter", "₱" + data.ratePerCubicMeter.toFixed(2)],
+
+          ["Total Amount", "₱" + data.totalAmount.toFixed(2)],
+
+          [
+            "Discount (" + data.discountRate * 100 + "%)",
+            "-₱" + data.discountAmount.toFixed(2),
+          ],
+        ];
+
+        for (let i = 0; i < rows.length; i++) {
+          const row = document.createElement("div");
+
+          row.className = "receipt-row";
+
+          const label = document.createElement("span");
+
+          label.textContent = rows[i][0];
+
+          const value = document.createElement("span");
+
+          value.textContent = rows[i][1];
+
+          row.appendChild(label);
+
+          row.appendChild(value);
+
+          receipt.appendChild(row);
+        }
+
+        const totalRow = document.createElement("div");
+
+        totalRow.className = "receipt-row total";
+
+        const totalLabel = document.createElement("span");
+
+        totalLabel.textContent = "Amount Due";
+
+        const totalValue = document.createElement("span");
+
+        totalValue.textContent = "₱" + data.finalAmount.toFixed(2);
+
+        totalRow.appendChild(totalLabel);
+
+        totalRow.appendChild(totalValue);
+
+        receipt.appendChild(totalRow);
+
+        billingOutput.appendChild(receipt);
+      }
+
+      function sendToGoogleSheet(data) {
+        fetch(SHEET_WEB_APP_URL, {
+          method: "POST",
+
+          body: JSON.stringify(data),
+
+          headers: {
+            "Content-Type": "text/plain",
+          },
+        }).catch((error) => {
+          console.log("Could not record transaction:", error);
+        });
+      }
+    </script>
